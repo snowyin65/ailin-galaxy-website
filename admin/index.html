@@ -143,7 +143,7 @@
 
 <script>
 const REPO = 'snowyin65/ailin-galaxy-website';
-const API = 'https://api.github.com/repos/' + REPO + '/contents';
+const API = '/api/github/repos/' + REPO + '/contents';
 const TOKEN_KEY = 'ailin_galaxy_gh_token';
 let token = localStorage.getItem(TOKEN_KEY) || '';
 let products = [];
@@ -180,7 +180,7 @@ async function login() {
   token = input;
   $('loginBtn').disabled = true; $('loginBtn').textContent = '验证中…';
   try {
-    const u = await gh('https://api.github.com/user');
+    const u = await gh('/api/github/user');
     localStorage.setItem(TOKEN_KEY, token);
     $('account').textContent = '已登录：' + u.login;
     $('account').classList.remove('hidden');
@@ -189,7 +189,8 @@ async function login() {
     $('mainView').classList.remove('hidden');
     await loadProducts();
   } catch (e) {
-    msg($('loginMsg'), '登录失败：' + e.message + '（请确认授权码完整且勾选了 repo 权限）', 'err');
+    const tip = e.message.includes('Failed to fetch') ? '网络暂时不通，请稍后重试' : '请确认授权码完整且勾选了 repo 权限';
+    msg($('loginMsg'), '登录失败：' + e.message + '（' + tip + '）', 'err');
     token = '';
   } finally {
     $('loginBtn').disabled = false; $('loginBtn').textContent = '登录并加载产品';
