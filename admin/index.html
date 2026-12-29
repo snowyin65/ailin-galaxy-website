@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ailin Galaxy — Product Admin</title>
+  <style>
+    html,body{height:100%;margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;}
+    #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;background:#f5f7f9;color:#3c4a5e;z-index:5;}
+    .spin{width:36px;height:36px;border:4px solid #e6e9ed;border-top-color:#e63946;border-radius:50%;animation:s 1s linear infinite;margin-bottom:16px;}
+    @keyframes s{to{transform:rotate(360deg)}}
+  </style>
+</head>
+<body>
+  <div id="loading"><div class="spin"></div>Loading Product Admin…</div>
+  <script src="https://unpkg.com/decap-cms@^3.1.0/dist/decap-cms.js"></script>
+  <script>
+    // 后台加载完成后移除 loading 遮罩
+    if (window.CMS && window.CMS.init) {
+      window.CMS.init().then(function(){ var l=document.getElementById('loading'); if(l) l.remove(); });
+    }
+    setTimeout(function(){ var l=document.getElementById('loading'); if(l) l.style.display='none'; }, 6000);
+  </script>
+</body>
+</html>
