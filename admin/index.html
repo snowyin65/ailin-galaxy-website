@@ -1,25 +1,347 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ailin Galaxy — Product Admin</title>
-  <style>
-    html,body{height:100%;margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;}
-    #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;background:#f5f7f9;color:#3c4a5e;z-index:5;}
-    .spin{width:36px;height:36px;border:4px solid #e6e9ed;border-top-color:#e63946;border-radius:50%;animation:s 1s linear infinite;margin-bottom:16px;}
-    @keyframes s{to{transform:rotate(360deg)}}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ailin Galaxy · 产品后台</title>
+<style>
+  :root{--navy:#3c4a5e;--navy-dark:#2e3a4a;--red:#e63946;--red-dark:#c92936;--ink:#1d2733;--muted:#5c6875;--line:#e6e9ed;--light:#f5f7f9;--white:#fff;--green:#1a9d5a;--orange:#d97706;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",Arial,sans-serif;color:var(--ink);background:var(--light);line-height:1.6;}
+  a{color:var(--red);text-decoration:none;}
+  button,input,textarea,select{font:inherit;}
+  .wrap{max-width:1080px;margin:0 auto;padding:24px 18px 60px;}
+  header{background:var(--navy-dark);color:#fff;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;}
+  header .brand{font-size:20px;font-weight:800;letter-spacing:1px;} header .brand b{color:var(--red);}
+  header .sub{font-size:12px;color:#cfd7e0;font-weight:400;}
+  header .right{font-size:13px;display:flex;align-items:center;gap:14px;}
+  .btn{display:inline-block;padding:10px 18px;border-radius:24px;border:none;cursor:pointer;font-weight:700;font-size:14px;transition:.2s;}
+  .btn-red{background:var(--red);color:#fff;} .btn-red:hover{background:var(--red-dark);}
+  .btn-ghost{background:transparent;color:#fff;border:1px solid #8b98a8;} .btn-ghost:hover{background:rgba(255,255,255,.1);}
+  .btn-light{background:#fff;color:var(--navy);border:1px solid var(--line);} .btn-light:hover{background:var(--light);}
+  .btn-sm{padding:6px 12px;font-size:12px;border-radius:18px;}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:26px;box-shadow:0 2px 10px rgba(0,0,0,.03);}
+  .login-card{max-width:480px;margin:50px auto;}
+  h1{font-size:24px;color:var(--navy);margin-bottom:8px;} h2{font-size:18px;color:var(--navy);margin-bottom:14px;}
+  p.hint{font-size:13px;color:var(--muted);margin-bottom:18px;}
+  label{display:block;font-size:13px;font-weight:700;color:var(--navy);margin-bottom:6px;}
+  .field{margin-bottom:16px;}
+  input[type=text],input[type=password],textarea,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font-size:14px;}
+  input:focus,textarea:focus,select:focus{outline:2px solid rgba(230,57,70,.25);border-color:var(--red);}
+  textarea{resize:vertical;min-height:76px;}
+  .row{display:flex;gap:14px;flex-wrap:wrap;} .row>*{flex:1;min-width:200px;}
+  .toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px;}
+  .toolbar h1{margin:0;}
+  .toolbar .actions{display:flex;gap:8px;flex-wrap:wrap;}
+  .notice{padding:12px 16px;border-radius:10px;font-size:13px;margin-bottom:16px;}
+  .notice.ok{background:#e8f7ef;color:#146c43;border:1px solid #bfe6d2;}
+  .notice.err{background:#fdecec;color:#a4212b;border:1px solid #f5c6c9;}
+  .notice.warn{background:#fff7e8;color:#8a5500;border:1px solid #f4dfb8;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;}
+  .item{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;display:flex;flex-direction:column;}
+  .item .thumb{height:150px;background:var(--light);display:flex;align-items:center;justify-content:center;padding:10px;}
+  .item .thumb img{max-width:100%;max-height:100%;object-fit:contain;}
+  .item .body{padding:12px 14px;flex:1;}
+  .item .body h3{font-size:14px;color:var(--navy);margin-bottom:4px;}
+  .item .body .meta{font-size:12px;color:var(--muted);margin-bottom:10px;}
+  .item .foot{display:flex;gap:8px;padding:0 14px 14px;}
+  .tag{display:inline-block;background:var(--red);color:#fff;font-size:11px;font-weight:800;padding:2px 8px;border-radius:12px;margin-left:6px;vertical-align:middle;}
+  .modal{position:fixed;inset:0;background:rgba(20,30,45,.55);display:none;align-items:flex-start;justify-content:center;z-index:50;padding:24px 12px;overflow:auto;}
+  .modal.show{display:flex;}
+  .modal .card{width:100%;max-width:680px;margin:auto;}
+  .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+  .modal-head h2{margin:0;}
+  .close{background:none;border:none;font-size:24px;cursor:pointer;color:var(--muted);line-height:1;}
+  .img-preview{display:flex;align-items:center;gap:14px;margin-top:6px;}
+  .img-preview img{width:76px;height:76px;object-fit:contain;background:var(--light);border:1px solid var(--line);border-radius:8px;padding:4px;}
+  .foot-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;padding-top:16px;border-top:1px solid var(--line);}
+  .loading{text-align:center;padding:40px;color:var(--muted);}
+  .hidden{display:none!important;}
+  .compliance{font-size:12px;color:var(--muted);background:var(--light);border-left:3px solid var(--orange);padding:10px 12px;border-radius:0 8px 8px 0;margin-bottom:16px;}
+  .status-dot{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block;margin-right:6px;}
+</style>
 </head>
 <body>
-  <div id="loading"><div class="spin"></div>Loading Product Admin…</div>
-  <script src="https://unpkg.com/decap-cms@^3.1.0/dist/decap-cms.js"></script>
-  <script>
-    // 后台加载完成后移除 loading 遮罩
-    if (window.CMS && window.CMS.init) {
-      window.CMS.init().then(function(){ var l=document.getElementById('loading'); if(l) l.remove(); });
-    }
-    setTimeout(function(){ var l=document.getElementById('loading'); if(l) l.style.display='none'; }, 6000);
-  </script>
+<header>
+  <div><div class="brand">AILIN <b>GALAXY</b> <span class="sub">产品后台</span></div></div>
+  <div class="right"><span id="account" class="hidden"></span><a href="https://www.ailin-gobal.com/" target="_blank" style="color:#fff;">查看官网 ↗</a><button id="logoutBtn" class="btn btn-ghost btn-sm hidden">退出</button></div>
+</header>
+
+<div class="wrap">
+  <!-- 登录 -->
+  <section id="loginView" class="card login-card">
+    <h1>登录产品后台</h1>
+    <p class="hint">粘贴你的 GitHub 授权码（<code>ghp_</code> 开头）。它只保存在这台电脑的浏览器里，不会显示在网站上。</p>
+    <div id="loginMsg"></div>
+    <div class="field">
+      <label for="tokenInput">GitHub 授权码</label>
+      <input type="password" id="tokenInput" placeholder="ghp_..." autocomplete="off">
+    </div>
+    <button id="loginBtn" class="btn btn-red" style="width:100%;">登录并加载产品</button>
+    <p class="hint" style="margin:14px 0 0;font-size:12px;">授权码可在 GitHub → Settings → Developer settings → Tokens (classic) 查看或撤销。</p>
+  </section>
+
+  <!-- 主界面 -->
+  <section id="mainView" class="hidden">
+    <div class="toolbar">
+      <div><h1>产品管理</h1><div style="font-size:12px;color:var(--muted);"><span class="status-dot"></span>发布后约 1–2 分钟自动更新到官网</div></div>
+      <div class="actions">
+        <button id="refreshBtn" class="btn btn-light btn-sm">刷新列表</button>
+        <button id="newBtn" class="btn btn-red btn-sm">+ 新增产品</button>
+      </div>
+    </div>
+    <div id="globalMsg"></div>
+    <div class="compliance">文案合规提醒：避免 leading / best-selling / 24H 等夸大词，不使用 Thermos / Tritan / Koozie 等他人商标；检测结果按报告如实表达。</div>
+    <div id="list" class="grid"></div>
+  </section>
+</div>
+
+<!-- 编辑弹窗 -->
+<div id="modal" class="modal">
+  <div class="card">
+    <div class="modal-head"><h2 id="modalTitle">编辑产品</h2><button id="closeModal" class="close" aria-label="关闭">×</button></div>
+    <div id="formMsg"></div>
+    <form id="productForm">
+      <div class="row">
+        <div class="field"><label for="f_slug">Slug（网址名称，英文小写连字符）</label><input type="text" id="f_slug" required placeholder="例如 40oz-tumbler-with-handle"></div>
+        <div class="field"><label for="f_name">Product Name 产品名称</label><input type="text" id="f_name" required></div>
+      </div>
+      <div class="row">
+        <div class="field"><label for="f_category">Category 分类</label>
+          <select id="f_category">
+            <option>Tumblers &amp; Mugs</option><option>Water Bottles</option><option>Gift Sets</option>
+            <option>Coffee Mugs</option><option>Can Coolers</option><option>Plastic Bottles</option>
+            <option>Glass Cups</option><option>Sport Bottles</option>
+          </select>
+        </div>
+        <div class="field"><label for="f_tag">Tag 标签</label>
+          <select id="f_tag"><option value="">无</option><option>HOT</option><option>NEW</option></select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="f_image">Image 产品图片路径</label>
+        <input type="text" id="f_image" placeholder="/images/xxx.jpg">
+        <div class="img-preview"><img id="imgPreview" alt="预览"><input type="file" id="imgFile" accept="image/*" style="flex:1;font-size:13px;"><span id="uploadStatus" style="font-size:12px;color:var(--muted);"></span></div>
+      </div>
+      <div class="row">
+        <div class="field"><label for="f_material">Material 材质</label><input type="text" id="f_material"></div>
+        <div class="field"><label for="f_capacity">Capacity 容量</label><input type="text" id="f_capacity"></div>
+      </div>
+      <div class="field"><label for="f_specs">Key Features 产品特点（每行一条）</label><textarea id="f_specs" rows="4"></textarea></div>
+      <div class="field"><label for="f_description">Description 产品描述</label><textarea id="f_description" rows="3"></textarea></div>
+      <div class="row">
+        <div class="field"><label for="f_applications">Applications 应用场景</label><input type="text" id="f_applications"></div>
+        <div class="field"><label for="f_moq">MOQ</label><input type="text" id="f_moq"></div>
+      </div>
+      <div class="foot-actions">
+        <button type="button" id="cancelBtn" class="btn btn-light">取消</button>
+        <button type="submit" id="saveBtn" class="btn btn-red">发布更新</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const REPO = 'snowyin65/ailin-galaxy-website';
+const API = 'https://api.github.com/repos/' + REPO + '/contents';
+const TOKEN_KEY = 'ailin_galaxy_gh_token';
+let token = localStorage.getItem(TOKEN_KEY) || '';
+let products = [];
+let editingSlug = null;
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const b64encode = (str) => {
+  const bytes = new TextEncoder().encode(str);
+  let bin = ''; bytes.forEach(b => bin += String.fromCharCode(b));
+  return btoa(bin);
+};
+const b64decode = (str) => {
+  const bin = atob(str.replace(/\s/g,''));
+  const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+};
+const msg = (el, text, type) => { el.innerHTML = text ? `<div class="notice ${type}">${esc(text)}</div>` : ''; };
+const headers = () => ({ 'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' });
+
+async function gh(url, opts = {}) {
+  const r = await fetch(url, { ...opts, headers: { ...headers(), ...(opts.headers || {}) } });
+  if (!r.ok) {
+    let detail = '';
+    try { detail = (await r.json()).message || ''; } catch(e) {}
+    throw new Error(`GitHub ${r.status}${detail ? '：' + detail : ''}`);
+  }
+  return r.json();
+}
+
+async function login() {
+  const input = $('tokenInput').value.trim();
+  if (!input) { msg($('loginMsg'), '请先粘贴 GitHub 授权码', 'err'); return; }
+  token = input;
+  $('loginBtn').disabled = true; $('loginBtn').textContent = '验证中…';
+  try {
+    const u = await gh('https://api.github.com/user');
+    localStorage.setItem(TOKEN_KEY, token);
+    $('account').textContent = '已登录：' + u.login;
+    $('account').classList.remove('hidden');
+    $('logoutBtn').classList.remove('hidden');
+    $('loginView').classList.add('hidden');
+    $('mainView').classList.remove('hidden');
+    await loadProducts();
+  } catch (e) {
+    msg($('loginMsg'), '登录失败：' + e.message + '（请确认授权码完整且勾选了 repo 权限）', 'err');
+    token = '';
+  } finally {
+    $('loginBtn').disabled = false; $('loginBtn').textContent = '登录并加载产品';
+  }
+}
+
+async function loadProducts() {
+  $('list').innerHTML = '<div class="loading">正在加载产品数据…</div>';
+  try {
+    const files = await gh(API + '/content/products?ref=main');
+    const data = await Promise.all(files.filter(f => f.name.endsWith('.json')).map(async f => {
+      const obj = await gh(API + '/content/products/' + encodeURIComponent(f.name) + '?ref=main');
+      return { ...JSON.parse(b64decode(obj.content)), _sha: obj.sha, _file: f.name };
+    }));
+    products = data.sort((a,b) => (a.name || '').localeCompare(b.name || ''));
+    renderList();
+    msg($('globalMsg'), '', '');
+  } catch (e) {
+    $('list').innerHTML = '';
+    msg($('globalMsg'), '加载失败：' + e.message, 'err');
+  }
+}
+
+function renderList() {
+  $('list').innerHTML = products.map(p => `
+    <div class="item">
+      <div class="thumb">${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}">` : ''}</div>
+      <div class="body">
+        <h3>${esc(p.name)}${p.tag ? `<span class="tag">${esc(p.tag)}</span>` : ''}</h3>
+        <div class="meta">${esc(p.category)} · ${esc(p.capacity || '')}</div>
+        <div class="meta" style="font-size:11px;">${esc(p.slug)}.html</div>
+      </div>
+      <div class="foot">
+        <button class="btn btn-red btn-sm" onclick="openEdit('${esc(p.slug)}')">编辑</button>
+        <button class="btn btn-light btn-sm" onclick="removeProduct('${esc(p.slug)}')">删除</button>
+        <a class="btn btn-light btn-sm" href="https://www.ailin-gobal.com/products/${encodeURIComponent(p.slug)}.html" target="_blank" style="display:inline-block;">查看 ↗</a>
+      </div>
+    </div>`).join('');
+}
+
+function fillForm(p) {
+  $('f_slug').value = p.slug || '';
+  $('f_slug').readOnly = !!editingSlug;
+  $('f_name').value = p.name || '';
+  $('f_category').value = p.category || 'Water Bottles';
+  $('f_tag').value = p.tag || '';
+  $('f_image').value = p.image || '';
+  $('f_material').value = p.material || '18/8 (304) food-grade stainless steel';
+  $('f_capacity').value = p.capacity || '';
+  $('f_specs').value = (p.specs || []).join('\n');
+  $('f_description').value = p.description || '';
+  $('f_applications').value = p.applications || '';
+  $('f_moq').value = p.moq || 'Flexible MOQ — inquire for details';
+  $('imgPreview').src = p.image || '';
+}
+
+function openEdit(slug) {
+  editingSlug = slug || null;
+  $('modalTitle').textContent = slug ? '编辑产品' : '新增产品';
+  $('formMsg').innerHTML = '';
+  const p = slug ? products.find(x => x.slug === slug) : {};
+  fillForm(p || {});
+  $('modal').classList.add('show');
+}
+window.openEdit = openEdit;
+window.removeProduct = async function(slug) {
+  const p = products.find(x => x.slug === slug);
+  if (!p || !confirm('确定删除产品「' + p.name + '」吗？官网对应页面也会移除。')) return;
+  try {
+    await gh(API + '/content/products/' + encodeURIComponent(p._file), {
+      method: 'DELETE',
+      body: JSON.stringify({ message: 'Delete product ' + slug, sha: p._sha, branch: 'main' })
+    });
+    msg($('globalMsg'), '已删除「' + p.name + '」，约 1–2 分钟后官网自动更新。', 'ok');
+    await loadProducts();
+  } catch (e) { msg($('globalMsg'), '删除失败：' + e.message, 'err'); }
+};
+
+$('loginBtn').onclick = login;
+$('tokenInput').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+$('logoutBtn').onclick = () => { localStorage.removeItem(TOKEN_KEY); token = ''; location.reload(); };
+$('refreshBtn').onclick = loadProducts;
+$('newBtn').onclick = () => openEdit(null);
+$('closeModal').onclick = $('cancelBtn').onclick = () => $('modal').classList.remove('show');
+$('f_image').addEventListener('input', () => { $('imgPreview').src = $('f_image').value.trim(); });
+
+$('imgFile').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (file.size > 2 * 1024 * 1024) { $('uploadStatus').textContent = '图片请小于 2MB'; return; }
+  $('uploadStatus').textContent = '上传中…';
+  try {
+    const dataUrl = await new Promise((res, rej) => {
+      const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(file);
+    });
+    const content = dataUrl.split(',')[1];
+    const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+    const safeName = 'upload-' + Date.now() + '.' + ext;
+    let sha;
+    try {
+      const exist = await gh(API + '/images/' + safeName + '?ref=main');
+      sha = exist.sha;
+    } catch (_) {}
+    await gh(API + '/images/' + safeName, {
+      method: 'PUT',
+      body: JSON.stringify({ message: 'Upload product image ' + safeName, content, sha, branch: 'main' })
+    });
+    const path = '/images/' + safeName;
+    $('f_image').value = path;
+    $('imgPreview').src = path;
+    $('uploadStatus').textContent = '上传成功';
+  } catch (err) { $('uploadStatus').textContent = '上传失败：' + err.message; }
+});
+
+$('productForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const slug = $('f_slug').value.trim().toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+  if (!slug) { msg($('formMsg'), '请填写英文小写连字符 Slug', 'err'); return; }
+  if (!editingSlug && products.some(p => p.slug === slug)) { msg($('formMsg'), '该 Slug 已存在，请换一个', 'err'); return; }
+  const existing = editingSlug ? products.find(p => p.slug === editingSlug) : null;
+  const obj = {
+    slug,
+    name: $('f_name').value.trim(),
+    category: $('f_category').value,
+    tag: $('f_tag').value,
+    image: $('f_image').value.trim(),
+    material: $('f_material').value.trim(),
+    capacity: $('f_capacity').value.trim(),
+    specs: $('f_specs').value.split('\n').map(s => s.trim()).filter(Boolean),
+    description: $('f_description').value.trim(),
+    applications: $('f_applications').value.trim(),
+    moq: $('f_moq').value.trim()
+  };
+  $('saveBtn').disabled = true; $('saveBtn').textContent = '发布中…';
+  try {
+    const body = { message: (editingSlug ? 'Update' : 'Create') + ' product ' + slug, content: b64encode(JSON.stringify(obj, null, 2) + '\n'), branch: 'main' };
+    if (existing) body.sha = existing._sha;
+    await gh(API + '/content/products/' + slug + '.json', { method: 'PUT', body: JSON.stringify(body) });
+    $('modal').classList.remove('show');
+    msg($('globalMsg'), '已发布「' + obj.name + '」，约 1–2 分钟后官网自动更新。产品页：https://www.ailin-gobal.com/products/' + slug + '.html', 'ok');
+    await loadProducts();
+  } catch (err) {
+    msg($('formMsg'), '发布失败：' + err.message, 'err');
+  } finally {
+    $('saveBtn').disabled = false; $('saveBtn').textContent = '发布更新';
+  }
+});
+
+if (token) {
+  $('tokenInput').value = token;
+  login();
+}
+</script>
 </body>
 </html>
