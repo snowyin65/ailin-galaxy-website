@@ -103,7 +103,7 @@
     <div id="formMsg"></div>
     <form id="productForm">
       <div class="row">
-        <div class="field"><label for="f_slug">Slug（网址名称，英文小写连字符）</label><input type="text" id="f_slug" required placeholder="例如 40oz-tumbler-with-handle"></div>
+        <div class="field"><label for="f_slug">Slug（网址名称，英文小写连字符，可修改）</label><input type="text" id="f_slug" required placeholder="例如 40oz-tumbler-with-handle"></div>
         <div class="field"><label for="f_name">Product Name 产品名称</label><input type="text" id="f_name" required></div>
       </div>
       <div class="row">
@@ -233,7 +233,7 @@ function renderList() {
 
 function fillForm(p) {
   $('f_slug').value = p.slug || '';
-  $('f_slug').readOnly = !!editingSlug;
+  $('f_slug').readOnly = false;
   $('f_name').value = p.name || '';
   $('f_category').value = p.category || 'Water Bottles';
   $('f_tag').value = p.tag || '';
@@ -309,7 +309,7 @@ $('productForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const slug = $('f_slug').value.trim().toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
   if (!slug) { msg($('formMsg'), '请填写英文小写连字符 Slug', 'err'); return; }
-  if (!editingSlug && products.some(p => p.slug === slug)) { msg($('formMsg'), '该 Slug 已存在，请换一个', 'err'); return; }
+  if (slug !== editingSlug && products.some(p => p.slug === slug)) { msg($('formMsg'), '该 Slug 已存在，请换一个', 'err'); return; }
   const existing = editingSlug ? products.find(p => p.slug === editingSlug) : null;
   const obj = {
     slug,
@@ -326,9 +326,21 @@ $('productForm').addEventListener('submit', async (e) => {
   };
   $('saveBtn').disabled = true; $('saveBtn').textContent = '发布中…';
   try {
-    const body = { message: (editingSlug ? 'Update' : 'Create') + ' product ' + slug, content: b64encode(JSON.stringify(obj, null, 2) + '\n'), branch: 'main' };
-    if (existing) body.sha = existing._sha;
-    await gh(API + '/content/products/' + slug + '.json', { method: 'PUT', body: JSON.stringify(body) });
+    const content = b64encode(JSON.stringify(obj, null, 2) + '\n');
+    if (editingSlug && slug !== editingSlug) {
+      await gh(API + '/content/products/' + slug + '.json', {
+        method: 'PUT',
+        body: JSON.stringify({ message: 'Rename product ' + editingSlug + ' -> ' + slug, content, branch: 'main' })
+      });
+      await gh(API + '/content/products/' + editingSlug + '.json', {
+        method: 'DELETE',
+        body: JSON.stringify({ message: 'Remove old slug ' + editingSlug, sha: existing._sha, branch: 'main' })
+      });
+    } else {
+      const body = { message: (editingSlug ? 'Update' : 'Create') + ' product ' + slug, content, branch: 'main' };
+      if (existing) body.sha = existing._sha;
+      await gh(API + '/content/products/' + slug + '.json', { method: 'PUT', body: JSON.stringify(body) });
+    }
     $('modal').classList.remove('show');
     msg($('globalMsg'), '已发布「' + obj.name + '」，约 1–2 分钟后官网自动更新。产品页：https://www.ailin-gobal.com/products/' + slug + '.html', 'ok');
     await loadProducts();
